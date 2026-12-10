@@ -1,58 +1,240 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Calculadora</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            gap: 16px;
+        }
+
+        h1 {
+            color: #18181b;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        table {
+            width: 300px;
+            background-color: #1e1e1e;
+            padding: 16px;
+            border-radius: 16px;
+            border-collapse: separate;
+            border-spacing: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Visor da calculadora */
+        #visor {
+            width: 100%;
+            height: 60px;
+            background-color: #27272a;
+            color: #f8f9fa;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-size: 26px;
+            font-weight: 600;
+            text-align: right;
+            outline: none;
+            margin-bottom: 4px;
+        }
+
+        /* Estilo base para TODOS os botões e classes */
+        button,
+        .operador,
+        .limpar,
+        .calcular {
+            width: 100%;
+            height: 48px;
+            background-color: #f8f9fa;
+            color: #18181b;
+            border: 1px solid #e4e4e7;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: all 0.15s ease;
+        }
+
+        button:hover,
+        .operador:hover,
+        .limpar:hover,
+        .calcular:hover {
+            background-color: #e4e4e7;
+            transform: translateY(-1px);
+        }
+
+        button:active,
+        .operador:active,
+        .limpar:active,
+        .calcular:active {
+            transform: translateY(0);
+            background-color: #d4d4d8;
+        }
+
+        /* Destaques sutis para diferenciar funções sem perder o estilo */
+        .operador {
+            background-color: #e4e4e7;
+            color: #18181b;
+        }
+
+        .limpar {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .limpar:hover {
+            background-color: #fecaca;
+        }
+
+        .calcular {
+            background-color: #18181b;
+            color: #f8f9fa;
+            border-color: #3f3f46;
+        }
+
+        .calcular:hover {
+            background-color: #27272a;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(3px);
+            /* Desfoca sutilmente o fundo */
+            display: none;
+            /* Começa escondido */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.ativo {
+            display: flex;
+        }
+
+        .modal-caixa {
+            background-color: #f8f9fa;
+            color: #18181b;
+            width: 280px;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #e4e4e7;
+            text-align: center;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+            animation: surgir 0.2s ease-out;
+        }
+
+        .modal-caixa h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .modal-caixa p {
+            font-size: 15px;
+            color: #52525b;
+            margin-bottom: 20px;
+        }
+
+        .modal-caixa .btn-ok {
+            background-color: #18181b;
+            color: #f8f9fa;
+            border: none;
+            height: 42px;
+        }
+
+        .modal-caixa .btn-ok:hover {
+            background-color: #27272a;
+        }
+
+        @keyframes surgir {
+            from {
+                transform: scale(0.92);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
 </head>
-<style>
 
-</style>
 <body>
+    <h1>Calculadora</h1>
+
     <table>
-  <tr>
-      <td colspan="4">
-        <input type="text" id="visor" readonly>
-      </td>
-    </tr>
-  
-    <tr>
-      <td><button class="operador" onclick="adicionar('(')">(</button></td>
-      <td><button class="operador" onclick="adicionar(')')">)</button></td>
-      <td><button class="operador" onclick="adicionar('%')">%</button></td>
-      <td><button class="limpar" onclick="limpar()">AC</button></td>
-    </tr>
+        <tr>
+            <td colspan="4">
+                <input type="text" id="visor" readonly>
+            </td>
+        </tr>
 
-    <tr>
-        <td><button onclick="adicionar('7')" >7</button></td>
-        <td><button onclick="adicionar('8')" >8</button></td>
-        <td><button onclick="adicionar('9')" >9</button></td>
-        <td><button class="operador" onclick="adicionar('/')" >÷</button></td>
-    </tr>
+        <tr>
+            <td><button class="operador" onclick="adicionar('(')">(</button></td>
+            <td><button class="operador" onclick="adicionar(')')">)</button></td>
+            <td><button class="operador" onclick="adicionar('%')">%</button></td>
+            <td><button class="limpar" onclick="limpar()">AC</button></td>
+        </tr>
 
-     <tr>
-        <td><button onclick="adicionar('4')" >4</button></td>
-        <td><button onclick="adicionar('5')" >7</button></td>
-        <td><button onclick="adicionar('6')" >6</button></td>
-        <td><button class="operador" onclick="adicionar('x')" >x</button></td>
-    </tr>
+        <tr>
+            <td><button onclick="adicionar('7')">7</button></td>
+            <td><button onclick="adicionar('8')">8</button></td>
+            <td><button onclick="adicionar('9')">9</button></td>
+            <td><button class="operador" onclick="adicionar('/')">÷</button></td>
+        </tr>
 
-     <tr>
-        <td><button onclick="adicionar('1')" >1</button></td>
-        <td><button onclick="adicionar('2')" >2</button></td>
-        <td><button onclick="adicionar('3')" >3</button></td>
-        <td><button class="operador" onclick="adicionar('-')" >-</button></td>
-    </tr>
+        <tr>
+            <td><button onclick="adicionar('4')">4</button></td>
+            <td><button onclick="adicionar('5')">5</button></td>
+            <td><button onclick="adicionar('6')">6</button></td>
+            <td><button class="operador" onclick="adicionar('*')">*</button></td>
+        </tr>
 
-     <tr>
-        <td><button onclick="adicionar('0')" >0</button></td>
-        <td><button onclick="adicionar('.')" >.</button></td>
-        <td><button class="calcular" onclick="adicionar('=')" >=</button></td>
-        <td><button class="operador" onclick="adicionar('+')" >+</button></td>
-    </tr>
+        <tr>
+            <td><button onclick="adicionar('1')">1</button></td>
+            <td><button onclick="adicionar('2')">2</button></td>
+            <td><button onclick="adicionar('3')">3</button></td>
+            <td><button class="operador" onclick="adicionar('-')">-</button></td>
+        </tr>
 
+        <tr>
+            <td><button onclick="adicionar('0')">0</button></td>
+            <td><button onclick="adicionar('.')">.</button></td>
+            <td><button class="calcular" onclick="igual()">=</button></td>
+            <td><button class="operador" onclick="adicionar('+')">+</button></td>
+        </tr>
+    </table>
 
-</table>
+    <div id="modal-fundo" class="modal-overlay">
+        <div class="modal-caixa">
+            <h2>🌹Oi meu amorzinho!!!🌹</h2>
+            <p>Oi vida, se você está lendo isso, saiba que estou moerrendo de saudades!<br>OBS: "lucas" tem 5 letras c;</p>
+            <button class="btn-ok" onclick="fecharModal()">Entendi</button>
+        </div>
+    </div>
+
     <script src="/EstudosJS/Funcoes/exercicios/calculadora/script.js"></script>
 </body>
+
 </html>
